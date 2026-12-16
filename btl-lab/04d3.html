@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04D-3 · 等电压多电流扫描</title>
+  <link rel="stylesheet" href="/overview.css">
+</head>
+<body><main>
+  <header><a href="/">返回实验台</a><h1>04D-3 · 等电压多电流扫描</h1></header>
+  <p>先在 22 Ω 下测量零输入静态电流，再按负载从小到大扫描每档指定输出电压。请保持仿真页打开。</p>
+  <p><a href="/results/experiment04d3-circuitjs.csv">已保存结果</a> · <a href="/04d3plus.html#d3-original">在网页查看六张图</a></p>
+  <button id="run" disabled>开始扫描</button>
+  <button id="stop" disabled>停止</button>
+  <output id="status" aria-live="polite">正在加载 CircuitJS…</output>
+  <p id="iq"></p>
+  <p><a id="csv" download="experiment04d3-circuitjs.csv" hidden>下载本次扫描 CSV</a></p>
+  <iframe id="sim" title="CircuitJS 电路" width="100%" height="640"></iframe>
+</main><script type="module" src="/04d3.mjs"></script></body>
+</html>

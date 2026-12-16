@@ -1,5 +1,5 @@
 // Integrate piecewise-linear voltage on actual simulator timestamps.
-export function meter(freqs, duration, resistance, {linearProjection = false} = {}) {
+export function meter(freqs, duration, resistance, {linearProjection = false, complexProjection = false} = {}) {
   const bins = freqs.map(hz => ({hz, x:0, y:0}))
   let last, prev, total = 0, count = 0
   return (time, voltage) => {
@@ -42,7 +42,22 @@ export function meter(freqs, duration, resistance, {linearProjection = false} = 
     if (time>=duration) return bins.map(({hz,x,y})=>{
       const rms = Math.hypot(x,y)/duration*(hz ? Math.SQRT2 : 1)
       const watts = rms*rms/resistance
-      return [hz,rms,watts,watts*duration,total/duration/resistance,count]
+      const values = [hz,rms,watts,watts*duration,total/duration/resistance,count]
+      if (complexProjection) {
+        const scale = (hz ? Math.SQRT2 : 1) / duration
+        values.push(x * scale, -y * scale)
+      }
+      return values
     })
   }
+}
+
+// RMS phasors use Re(V exp(iωt)). Refer harmonic n to n times the fundamental phase.
+export function relativeHarmonic(bins, order) {
+  const [, fundamental, , , , , fundamentalReal, fundamentalImag] = bins[1]
+  const [, , , , , , real, imag] = bins[order]
+  const angle = order * Math.atan2(fundamentalImag, fundamentalReal)
+  const cos = Math.cos(angle)
+  const sin = Math.sin(angle)
+  return [(real * cos + imag * sin) / fundamental, (imag * cos - real * sin) / fundamental]
 }

@@ -1,6 +1,15 @@
 # BTL lab
 
-Run `python3 lab.py` in this directory from an XFCE terminal. Keep the terminal open. The server binds to a random loopback port, prints its URL and opens your browser. Ctrl+C stops it. The home page displays 工作进度.md and lists the CSV files in this directory. Refresh after an update to see the current notes and results. Open a result to view its table, the line charts for the supported experiment columns, or download the CSV. Simulation pages require the unpacked CircuitJS1 build in ~/Desktop/circuitjs/resources/app/war. CIRCUITJS_WAR overrides that path. The server requires Python 3.9+.
+From this directory, configure the unpacked CircuitJS build and start the lab with Python 3.9+:
+
+```sh
+python3 configure_circuitjs.py "/path/to/CircuitJS/resources/app/war"
+python3 lab.py
+```
+
+Pass the directory containing `circuitjs.html` and either `circuitjs117/` or `circuitjs1/`. The script saves the absolute path in the local `.circuitjs-war` file. To change the path, run the configuration command again and restart the lab. The `CIRCUITJS_WAR` environment variable takes precedence when set. The home page and saved results are available before CircuitJS is configured.
+
+Keep the terminal open. The server binds to a random loopback port, prints its URL and opens your browser. Ctrl+C stops it. The home page displays 工作进度.md and lists the CSV files in this directory. Refresh after an update to see the current notes and results. Open a result to view its table, the line charts for the supported experiment columns, or download the CSV.
 
 ## Quiescent comparison
 
@@ -107,3 +116,55 @@ Keep the 04D-1 setup and test 3.3, 6.8 and 150 Ω with 0.02, 0.05, 0.1,
 Harmonics use the same 0 dBc reference and THD definition as 04D-1. The
 result page plots the sweeps against logarithmic input amplitude and
 marks the lowest sampled THD for each load.
+
+## 04D-3 · Load-current sweep at constant output voltage
+
+Open 04D-3 from the lab home page. The scan first measures the collector
+current of each output transistor with zero input at 22 Ω. It then visits
+each load in ascending order (1, 2.2, 3.3, 4.7, 6.8, 8.2, 15, 22, 33,
+47 and 150 Ω), stepping the output through 0.1, 0.5 and 1.0 V AC RMS.
+The 1.0 V points at 1 and 2.2 Ω are skipped. Drive calibration uses the
+measured differential output with a relative tolerance of 0.02%.
+
+The six figures on the 04D-3+ web page use measured load RMS current. D3-03 uses a log current
+axis. D3-01 and D3-02 display harmonics in dBc, D3-04 uses differential
+fundamental gain in dB, and D3-05 reports the mean of the two legs' base-to-base
+peak-to-peak voltage excursions. D3-06 shows the time for which both output
+transistors in a leg exceed 1% of their respective idle collector currents,
+averaged over the two legs. The second panel checks a 5% threshold. The
+CSV preserves leg-level measurements and minimum collector currents.
+
+The web figures refresh after replacing `experiment04d3-circuitjs.csv` with a new scan.
+
+## 04D-3+ · Harmonic Phase & Cancellation
+
+The 04D-3+ page combines the original six figures with magnitude, phase,
+signed harmonic components, and timestep comparison charts. The scan sets
+the differential 100 Hz **fundamental RMS** to 0.1, 0.5 or 1.0 V at 15,
+18, 20, 21, 22, 23, 24, 27 and 33 Ω. Each of the four fixed timestep settings
+(20, 10, 5 and 2.5 µs) uses a fresh drive calibration, the same 20 ms settling
+interval, and the same following 20 ms projection interval.
+
+Let `Vn` denote the RMS phasor with the `Re(Vn exp(i n ω t))` convention.
+The saved `H3_*_rel` and `H5_*_rel` columns are the real and imaginary parts
+of `Cn = (Vn / |V1|) exp(-i n arg V1)`. Multiplying them by `V1_Vrms`
+gives the in-phase and quadrature RMS voltages. The page shows the components
+in ppm of the fundamental and plots the complex distance between adjacent
+timestep results. Save a replacement scan as `experiment04d3plus-circuitjs.csv`
+to update the page.
+
+## 04E-1 · Differential voltage gain contours
+
+Open 04E-1 from the lab home page. The saved grid covers 12 resistive loads
+and 12 per-leg input peaks. Both RMS columns report the 100 Hz fundamental.
+Use `experiment04e1-circuitjs.csv` for the 144 loaded measurements and
+`experiment04e1-reference.json` for the independently measured open-circuit
+voltage at each drive level. The scan uses a 20 µs timestep, discards the
+first 20 ms, and projects the following two full cycles.
+
+The model uses the 04B light-load resistance of 3.24 Ω. The web page plots the
+model gain `G_d = V_L / (V_L + I_L R_out)`, the measured gain `V_L / V_oc`,
+and the relative loaded-voltage prediction error. With a purely resistive
+load, the first quantity reduces to `R_L / (R_L + R_out)` and therefore
+varies only with load. Move the pointer over a chart or use the arrow keys
+to inspect the nearest sampled point.

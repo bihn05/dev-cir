@@ -114,6 +114,13 @@ function draw(canvas, series, axis, logY = false) {
     ctx.stroke()
     ctx.fillText(tickLabel(value), left - 6, y)
   }
+  if (!useLogY && yMin < 0 && yMax > 0) {
+    ctx.strokeStyle = '#91a4ad'
+    ctx.beginPath()
+    ctx.moveTo(left, yAt(0))
+    ctx.lineTo(right, yAt(0))
+    ctx.stroke()
+  }
   ctx.textAlign = 'center'
   let last = -Infinity
   for (const value of xValues) {
@@ -129,7 +136,8 @@ function draw(canvas, series, axis, logY = false) {
     ctx.lineWidth = 2
     ctx.beginPath()
     line.points.forEach(([x, y], index) => {
-      if (index) ctx.lineTo(xAt(x), yAt(y))
+      const continuous = index && (!line.breakJump || Math.abs(y - line.points[index - 1][1]) <= line.breakJump)
+      if (continuous) ctx.lineTo(xAt(x), yAt(y))
       else ctx.moveTo(xAt(x), yAt(y))
     })
     ctx.stroke()
@@ -138,8 +146,10 @@ function draw(canvas, series, axis, logY = false) {
       ctx.arc(xAt(x), yAt(y), 2.5, 0, 2 * Math.PI)
       ctx.fill()
     }
-    if (line.markMinimum) {
-      const [x, y] = line.points.reduce((lowest, point) => point[1] < lowest[1] ? point : lowest)
+    const marked = line.markMinimum
+      ? [line.points.reduce((lowest, point) => point[1] < lowest[1] ? point : lowest)]
+      : line.marks ?? []
+    for (const [x, y] of marked) {
       ctx.beginPath()
       ctx.arc(xAt(x), yAt(y), 5, 0, 2 * Math.PI)
       ctx.fillStyle = '#fff'
@@ -147,6 +157,32 @@ function draw(canvas, series, axis, logY = false) {
       ctx.stroke()
     }
   }
+}
+
+export function addChart(container, title, series, axis, logY = false) {
+  const figure = document.createElement('figure')
+  const caption = document.createElement('figcaption')
+  caption.textContent = title + (logY ? ' · 对数纵轴' : '')
+  const canvas = document.createElement('canvas')
+  canvas.setAttribute('role', 'img')
+  canvas.setAttribute('aria-label', `${title}随${axis.label}变化。数值见同页表格或原始数据。`)
+  figure.append(caption, canvas)
+  if (series.length > 1) {
+    const legend = document.createElement('ul')
+    legend.className = 'chart-legend'
+    for (const line of series) {
+      const item = document.createElement('li')
+      const swatch = document.createElement('span')
+      swatch.style.backgroundColor = line.color
+      item.append(swatch, line.name)
+      legend.append(item)
+    }
+    figure.append(legend)
+  }
+  container.append(figure)
+  const observer = new ResizeObserver(() => draw(canvas, series, axis, logY))
+  observer.observe(canvas)
+  return () => observer.disconnect()
 }
 
 const table = document.querySelector('.result-layout table')
@@ -174,28 +210,8 @@ if (table && container) {
     for (const spec of specs) {
       const series = seriesFor(spec, rows, xKey)
       if (!series.length) continue
-      const figure = document.createElement('figure')
-      const title = document.createElement('figcaption')
       const logY = spec.markMinimum && series.every(line => line.points.every(([, y]) => y > 0))
-      title.textContent = spec.title + (logY ? ' · 对数纵轴' : '')
-      const canvas = document.createElement('canvas')
-      canvas.setAttribute('role', 'img')
-      canvas.setAttribute('aria-label', `${spec.title}随${axis.label}变化。数值见同页表格。`)
-      figure.append(title, canvas)
-      if (series.length > 1) {
-        const legend = document.createElement('ul')
-        legend.className = 'chart-legend'
-        for (const line of series) {
-          const item = document.createElement('li')
-          const swatch = document.createElement('span')
-          swatch.style.backgroundColor = line.color
-          item.append(swatch, line.name)
-          legend.append(item)
-        }
-        figure.append(legend)
-      }
-      container.append(figure)
-      new ResizeObserver(() => draw(canvas, series, axis, logY)).observe(canvas)
+      addChart(container, spec.title, series, axis, logY)
     }
     container.hidden = !container.children.length
   }

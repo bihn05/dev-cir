@@ -5,6 +5,9 @@ import re
 from urllib.parse import quote, urlsplit
 
 RESULT_NAMES = {
+    'experiment04e1-circuitjs.csv': '04E-1 · 差模电压增益等值线',
+    'experiment04d3plus-circuitjs.csv': '04D-3+ : Harmonic Phase & Cancellation',
+    'experiment04d3-circuitjs.csv': '04D-3 · 等电压多电流扫描',
     'experiment04d2-circuitjs.csv': '04D-2 · 幅值域失真辨识',
     'experiment04d1-circuitjs.csv': '04D-1 · 固定幅值带载失真',
     'experiment04c-circuitjs.csv': '04C · 功率效率',
@@ -72,10 +75,12 @@ def csv_files(root):
 
 def home(root):
     template = (root / 'index.html').read_text(encoding='utf-8')
+    dashboards = {'experiment04d3plus-circuitjs.csv': '/04d3plus.html', 'experiment04e1-circuitjs.csv': '/04e1.html'}
     links = []
     for name in csv_files(root):
         title = escape(RESULT_NAMES.get(name, name))
-        links.append(f'<li><a href="/results/{quote(name, safe="")}">{title}</a></li>')
+        destination = dashboards.get(name, f'/results/{quote(name, safe="")}')
+        links.append(f'<li><a href="{destination}">{title}</a></li>')
     progress = notes((root / '工作进度.md').read_text(encoding='utf-8'))
     return template.replace('{{results}}', ''.join(links)).replace('{{progress}}', progress)
 
@@ -115,6 +120,16 @@ def results(root, name):
                     if row[index:index+1] == ['open'] else row for row in rows)
         data = table(headers, rows, escape) if headers else '<p>暂无数据。</p>'
     download = f'<p><a href="/{quote(name, safe="")}" download>下载 CSV</a></p>'
+    if name == 'experiment04e1-circuitjs.csv':
+        return detail(RESULT_NAMES[name], download + '<p><a href="/04e1.html">打开增益和预测误差等值线</a></p>' + data)
+    if name == 'experiment04d3plus-circuitjs.csv':
+        return detail(RESULT_NAMES[name], download + '<p><a href="/04d3plus.html">打开相位和收敛图</a></p>' + data)
+    if name == 'experiment04d3-circuitjs.csv':
+        return detail(RESULT_NAMES[name], download +
+                      '<p><a href="/04d3plus.html#d3-original">在网页查看 D3-01 至 D3-06</a> · '
+                      '<a href="/04d3.html">重新扫描</a></p>'
+                      '<p>依照负载从小到大排列。每只输出管的静态集电极电流约 23.803 mA。'
+                      'D3-03 将三档输出电压的 THD 放在同一对数电流轴上。</p>' + data)
     note = ''
     if 'Rout_open_ohm' in headers:
         note = ('<p>从 04A 的 100 Hz 基波计算。以实测开路为主参考，'

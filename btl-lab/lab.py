@@ -2,14 +2,24 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, unquote
 import xml.etree.ElementTree as ET
-import json, mimetypes, os, webbrowser
+import json, mimetypes, os, sys, webbrowser
+from configure_circuitjs import CONFIG_PATH, MODULE_DIRS
 from quiescent import fixture
 import overview
+import experiment04e1
 from experiment03b import buffered_fixture
 from experiment04a import DISTORTION_AMPLITUDES, DISTORTION_LOADS, LOADS, load_fixture
+from experiment04d3 import PHASE_POINTS, POINTS as D3_POINTS, TIMESTEPS_US, fixture as d3_fixture
 
 ROOT = Path(__file__).resolve().parent
-WAR = Path(os.environ.get('CIRCUITJS_WAR', Path.home()/'Desktop/circuitjs/resources/app/war')).resolve()
+WAR = os.environ.get('CIRCUITJS_WAR')
+if not WAR:
+    try:
+        WAR = CONFIG_PATH.read_text(encoding='utf-8')
+    except FileNotFoundError:
+        pass
+WAR = Path(WAR).expanduser().resolve() if WAR else None
+CIRCUITJS_ASSET_PREFIXES = tuple(f'/{name}/' for name in (*MODULE_DIRS, 'font'))
 # Slider order in the saved XML. The second rail has opposite amplitude.
 GROUPS = [('bias',0,12), ('maxv',.1,5), ('r',1000,100000), ('maxv',0,1.4)]
 
@@ -48,6 +58,22 @@ def resource(url):
         return 'application/json', json.dumps({
             'loads': DISTORTION_LOADS, 'amplitudes': DISTORTION_AMPLITUDES,
         }).encode()
+    if path == '/points04d3':
+        return 'application/json', json.dumps(D3_POINTS).encode()
+    if path == '/points04d3plus':
+        return 'application/json', json.dumps({'points': PHASE_POINTS, 'timesteps_us': TIMESTEPS_US}).encode()
+    if path == '/points04e1':
+        return 'application/json', json.dumps({'loads': experiment04e1.LOADS, 'amplitudes': experiment04e1.AMPLITUDES,
+                                               'rout_ohm': experiment04e1.ROUT_OHM}).encode()
+    if path == '/load04e1':
+        q = parse_qs(u.query)
+        load = q.get('r', ['open'])[0]
+        amplitude = float(q.get('amplitude', ['0.02'])[0])
+        return 'text/plain', experiment04e1.fixture(None if load == 'open' else float(load), amplitude)
+    if path in ('/load04d3', '/load04d3plus'):
+        q = parse_qs(u.query)
+        return 'text/plain', d3_fixture(float(q.get('r', ['22'])[0]), float(q.get('amplitude', ['0'])[0]),
+                                        phase=path.endswith('plus'), timestep_us=float(q.get('dt', ['20'])[0]))
     if path == '/load04d2':
         q = parse_qs(u.query)
         resistance = float(q.get('r', ['6.8'])[0])
@@ -77,16 +103,25 @@ def resource(url):
     if path == '/case':
         return 'text/plain', circuit(parse_qs(u.query))
     if path == '/sim.html':
+        if WAR is None:
+            raise FileNotFoundError
         html = (WAR/'circuitjs.html').read_text()
         return 'text/html', '\n'.join(line for line in html.splitlines()
             if 'dropbox.com' not in line and 'manifest.json' not in line).encode()
-    if path.startswith('/circuitjs117/'):
+    if path.startswith(CIRCUITJS_ASSET_PREFIXES) or path == '/lz-string.min.js':
+        if WAR is None:
+            raise FileNotFoundError
         file = (WAR/path[1:]).resolve()
-        if not file.is_relative_to(WAR/'circuitjs117'):
+        asset_root = WAR / path.split('/', 2)[1]
+        if not file.is_relative_to(asset_root):
             raise FileNotFoundError
     elif path in ('/overview.css', '/result-charts.mjs', '/quiescent.html', '/lab.mjs', '/analysis.mjs',
                   '/spectrum.html', '/idle.mjs', '/03.html', '/03b.html', '/03.mjs', '/04a.html', '/04c.html', '/04d1.html', '/04d2.html', '/04a.mjs',
-                  '/adjusted.xml', '/btlamp.xml', '/experiment04b.png'):
+                  '/04d3.html', '/04d3.mjs', '/04d3plus.html', '/04d3plus-charts.mjs',
+                  '/04e1.html', '/04e1.mjs', '/04e1-charts.mjs', '/experiment04e1-reference.json',
+                  '/experiment04e1-contours.png',
+                  '/adjusted.xml', '/btlamp.xml', '/experiment04b.png',
+                  '/experiment04d3.pdf'):
         file = ROOT / path[1:]
     else:
         raise FileNotFoundError
@@ -111,6 +146,8 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 if __name__ == '__main__':
+    if WAR is None:
+        print('To enable simulation, run python3 configure_circuitjs.py PATH.', file=sys.stderr)
     with ThreadingHTTPServer(('127.0.0.1',0), Handler) as server:
         url = 'http://127.0.0.1:%d/' % server.server_port
         print(url, flush=True)

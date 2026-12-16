@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04E-1 · 差模电压增益等值线</title>
+  <link rel="stylesheet" href="/overview.css">
+  <script type="module" src="/04e1-charts.mjs"></script>
+  <script type="module" src="/04e1.mjs"></script>
+</head>
+<body><main>
+  <header>
+    <a href="/">返回实验台</a>
+    <h1>04E-1 · 差模电压增益等值线</h1>
+    <p>100 Hz 差分输出基波 · 负载 1–150 Ω · 单路输入 0.02–4 V 峰值</p>
+    <p><a href="/experiment04e1-circuitjs.csv" download>下载 144 点 CSV</a> · <a href="/experiment04e1-reference.json" download>下载开路参考</a> · <a href="/experiment04e1-contours.png" download>下载等值线图</a> · <a href="#rerun">重新扫描</a></p>
+  </header>
+  <article>
+    <section id="findings"></section>
+    <h2>增益及模型误差等值线</h2>
+    <p>实测增益使用独立测得的开路基波。误差以同一工况下的实测负载基波为分母，正值表示模型高估输出。等值线在对数坐标的测点间插值。</p>
+    <section class="result-charts phase-grid" id="contours" aria-label="差模增益和模型误差等值线"></section>
+    <output id="chart-status" aria-live="polite"></output>
+  </article>
+  <details id="rerun">
+    <summary>重新运行 04E-1</summary>
+    <p>每档输入先测开路，再按负载从小到大扫描。每点丢弃前 20 ms，并投影后续 20 ms 的 100 Hz 基波。</p>
+    <button id="run" disabled>开始扫描</button>
+    <button id="stop" disabled>停止</button>
+    <output id="status" aria-live="polite">正在加载 CircuitJS…</output>
+    <p><a id="csv" download="experiment04e1-circuitjs.csv" hidden>下载本次负载扫描</a></p>
+    <p><a id="reference" download="experiment04e1-reference.json" hidden>下载本次开路参考</a></p>
+    <iframe id="sim" title="CircuitJS 电路" width="100%" height="640"></iframe>
+  </details>
+</main></body>
+</html>
