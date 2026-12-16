@@ -1,0 +1,109 @@
+# BTL lab
+
+Run `python3 lab.py` in this directory from an XFCE terminal. Keep the terminal open. The server binds to a random loopback port, prints its URL and opens your browser. Ctrl+C stops it. The home page displays 工作进度.md and lists the CSV files in this directory. Refresh after an update to see the current notes and results. Open a result to view its table, the line charts for the supported experiment columns, or download the CSV. Simulation pages require the unpacked CircuitJS1 build in ~/Desktop/circuitjs/resources/app/war. CIRCUITJS_WAR overrides that path. The server requires Python 3.9+.
+
+## Quiescent comparison
+
+The quiescent power page sweeps all four emitter resistors together from 1 Ω to 22 Ω in 1 Ω steps. Collectors connect directly to the rails. Each bias network uses two 1N4148 diodes from the original circuit with their junction driven at 6 V. Two 24.76 kΩ resistors feed each network from the 12 V and ground rails. The input is configured for 100 Hz with zero AC amplitude during the idle test.
+
+Each CircuitJS point discards 10 ms and averages supply power over the next 10 ms. Total power includes the bias feeds. Run python3 quiescent.py to regenerate adjusted.xml (1 Ω per emitter) and dc-estimates.csv (all 22 points). The CSV uses a symmetric DC approximation with the installed diode and transistor model parameters. It omits numerical leakage and mismatch.
+
+## Separate AC lab (original circuit)
+
+Choose one slider and a linear range. One point uses From. The other settings come from btlamp.xml, a copy of ~/Desktop/dev-cir/btlamp. Each point reimports this snapshot, including saved initial conditions. Changes made inside the iframe are discarded. Leave the tab active and avoid editing during measurements. Stop preserves completed rows for CSV download.
+
+The controller reads element 5, the differential 6.8 Ω load, via CircuitJS1.ontimestep. Element indices, linked slider groups, load resistance and 100 Hz input are specific to this snapshot. Update lab.py and lab.mjs if replacing it.
+
+Enter frequencies in Hz separated by commas. Include 0 for DC. Choose a measurement duration containing whole cycles of the input and every requested tone. The default 100 ms window resolves 10 Hz bins. Increase settling time if results drift. Keep frequencies well below Nyquist for accuracy.
+
+The meter integrates sine and cosine projections over actual simulation timestamps. W is per-tone RMS voltage squared divided by 6.8. J is that power times the measurement duration. Total W includes DC and all frequencies and repeats on each row for a point. Do not sum that column. Results measure load dissipation, not supply consumption.
+
+Run `node test.mjs` to check the meter against synthetic DC and harmonic signals.
+
+## 03 · Bias resistor tradeoff
+
+Open Experiment 03 from the lab home page. This sweep keeps the 100 Hz
+input at 6 V DC offset and fixes the emitter resistors at 1 Ω. Each setting
+uses the same resistance for all four 1N4148 feed resistors. It measures
+idle power at zero drive and THD from harmonics 2 through 10 across the
+6.8 Ω load. The fundamental output RMS is included to show gain changes.
+Idle power includes the collector and diode-feed currents from the 12 V
+rail. It excludes the independent input source.
+
+The supplied CSV comes from a matched, forward-active transistor model
+with ideal input drive. Regenerate it with python3 experiment03.py
+(NumPy and SciPy). The model uses 0.100, 0.500 and 1.227 V peak per leg.
+The last is the input amplitude saved in btlamp.xml. The CircuitJS page
+lets you change amplitude and measures the actual simulator waveform.
+
+Experiment 03 is complete for the current simulation scope. The provisional
+setting is 100 Ω per feed for Experiment 04. CircuitJS gives 1.433 W idle
+power and 1.511% THD at 1.227 V peak per leg. Model and CircuitJS results are
+available on the lab home page. Clear the feed resistance field to run the
+full sweep again.
+
+## 03B · Buffered bias
+
+Open 03B from the lab home page. Each half bridge uses an NPN and a PNP
+emitter follower between the bias arms and the matching power transistors.
+The driver collectors connect to the corresponding supply rails. A second
+1N4148 in each bias arm compensates the extra base–emitter drop. Driver
+beta is 100 in the simulation and power transistor beta is 300.
+
+The page uses the same excitation, load and measurement windows as 03.
+In addition to idle power, THD and fundamental RMS, it reports the mean
+absolute driven base current per transistor for each group of four.
+The driver and power base sense resistors are 1 Ω and 0.1 Ω respectively.
+The starting feed resistance is 100 Ω, matching the provisional 03 baseline.
+
+## 04A · Static load regulation
+
+Open 04A from the lab home page. It fixes the 03B buffered circuit at 12 V
+supply, 6 V input offset, 1 Ω emitter and 150 Ω bias feed resistors.
+The input stays at 100 Hz and 1.227 V peak per leg. The 6.8 Ω baseline
+is part of the 1–1000 Ω sweep. Each decade uses 1, 1.5, 2, 2.2, 3.3, 4.7,
+6.8 and 8.2 times its scale. For the no-load reference, an ideal voltmeter replaces the load resistor.
+Both differential voltmeters have infinite input resistance throughout the sweep.
+
+Each point settles for 20 ms, then measures the differential output over
+two whole input cycles (20 ms) of simulation time. The maximum numerical
+timestep is 20 µs. The table includes the 100 Hz fundamental
+RMS voltage, total RMS voltage including DC and harmonics, absolute peak
+load current and fundamental retention relative to open circuit. The
+saved-result charts use a logarithmic resistance axis.
+
+## 04B · Output resistance
+
+Open 04B from the lab home page to compare the effective 100 Hz output
+resistance calculated from 04A with the measured open-circuit fundamental
+and with the 1 kΩ fundamental as a reference. The plot uses a logarithmic
+load axis. Run `python3 experiment04b.py` with Matplotlib to regenerate
+the data and PNG after updating the 04A CSV.
+
+## 04C · Power efficiency
+
+Run 04C from the home page for the same 03B circuit, fixed settings and
+loads as 04A. It computes load power as total differential RMS voltage
+squared over resistance. It averages signed 12 V supply current over the
+same two cycles, then multiplies by 12 V for DC input power. Efficiency is
+the load power divided by that DC input power. The independent input
+sources are outside that denominator. Open circuit has zero load power
+and still records the driven supply consumption.
+
+## 04D-1 · Load distortion at fixed input amplitudes
+
+Use the 03B buffered bias and the other 04A settings. Sweep 1, 3.3, 6.8,
+8.2, 22 and 150 Ω plus open circuit at each of 1.227, 0.5 and 0.1 V peak
+per input leg. Each point settles for 20 ms and is measured over two
+whole 100 Hz cycles. Report fundamental RMS and harmonics 2, 3 and 5 in
+dBc relative to the same point's fundamental (0 dBc). THD sums harmonics
+2 to 10 in quadrature and divides by the fundamental. Open circuit is
+tabulated separately from the finite-load charts.
+
+## 04D-2 · Distortion versus input amplitude
+
+Keep the 04D-1 setup and test 3.3, 6.8 and 150 Ω with 0.02, 0.05, 0.1,
+0.2, 0.3, 0.5, 0.8, 1.227, 1.5, 2, 3 and 4 V peak per input leg.
+Harmonics use the same 0 dBc reference and THD definition as 04D-1. The
+result page plots the sweeps against logarithmic input amplitude and
+marks the lowest sampled THD for each load.

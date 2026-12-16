@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04C · 功率效率</title>
+<link rel="stylesheet" href="/overview.css">
+<style>
+.sweep { display:grid; grid-template-columns:minmax(320px,1fr) minmax(0,1fr); gap:16px; }
+iframe { width:100%; min-height:560px; border:1px solid #d5e1e2; border-radius:8px; background:white; }
+button { font:inherit; padding:6px 12px; margin-right:6px; }
+output { display:block; margin:8px 0; }
+@media (max-width:850px) { .sweep { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body data-efficiency>
+<main>
+<header><a href="/">返回实验台</a><h1>04C · 功率效率</h1></header>
+<div class="sweep">
+<article>
+  <p>03B 缓冲偏置 · 12 V 电源 · 6 V 输入偏置 · 1 Ω 发射极电阻 · 150 Ω 馈电电阻 · 100 Hz · 每路 1.227 V 峰值</p>
+  <p>扫描与 04A 相同的 25 个负载及开路。以负载总有效值计算 Pₗ，同窗积分 12 V 电源电流得到 Pᴅᴄ。η 为 Pₗ／Pᴅᴄ。</p>
+  <button id="run" disabled>运行负载扫描</button><button id="stop" disabled>停止</button>
+  <output id="status" aria-live="polite">正在加载 CircuitJS…</output>
+  <a href="/results/experiment04c-circuitjs.csv">已保存结果与折线图</a> · <a href="/04a.html">04A 负载调整率</a> · <a href="/04d1.html">04D-1 带载失真</a> · <a id="csv" download="experiment04c-circuitjs.csv" hidden>下载本次 CSV</a>
+  <div class="table-scroll"><table>
+    <thead><tr><th>负载 Ω</th><th>Pₗ (W)</th><th>Pᴅᴄ (W)</th><th>η (%)</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</article>
+<iframe id="sim" title="CircuitJS 电路"></iframe>
+</div>
+</main>
+<script type="module" src="/04a.mjs"></script>
+</body>
+</html>

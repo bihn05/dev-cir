@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>03B · Buffered BTL bias</title>
+<style>
+body{margin:0;display:grid;grid-template-columns:390px 1fr;background:#f1f5f6;color:#173449;font:14px/1.5 system-ui}
+aside{padding:20px;height:100vh;overflow:auto;box-sizing:border-box}iframe{width:100%;height:100vh;border:none}
+h2{margin:0}img{width:100%;margin-top:12px}a{color:#007b78}button{border:none;border-radius:6px;background:#007b78;color:white;padding:10px;margin:12px 4px 8px 0}
+button:disabled{opacity:.45}output{display:block}table{width:100%;text-align:right;font-variant-numeric:tabular-nums}td{border-bottom:1px solid #ccd9da}
+</style>
+<body data-buffered>
+<aside><h2>03B · Buffered bias</h2>
+100 Hz · 6 V offset · 1 Ω emitters · 6.8 Ω load
+<p>Each power transistor is driven by a same-polarity emitter follower. Each half bridge uses one NPN driver and one PNP driver. Two 1N4148 diodes per bias arm compensate the two base–emitter drops. Input amplitude is per bridge leg. Base currents are mean magnitudes per transistor over the driven measurement window.</p>
+<label>Input peak (V) <input id="amplitude" type="number" step="any" value="1.227"></label><br>
+<label>Feed resistor (Ω, blank for sweep) <input id="feed" type="number" min="47" max="100000" value="100"></label><br>
+<button disabled id="run">Run CircuitJS sweep</button><button disabled id="stop">Stop</button>
+<output id="status">Loading CircuitJS…</output>
+<a href="/results/experiment03-circuitjs.csv">03 baseline</a> · <a href="/results/experiment03b-circuitjs.csv">03B results</a> · <a id="csv" download="03b-circuitjs.csv" hidden>Simulated results</a>
+<table><thead><tr><th>Feed Ω</th><th>Idle mW</th><th>THD %</th><th>H1 V RMS</th><th>Driver base µA</th><th>Power base µA</th></tr></thead><tbody></tbody></table>
+<a href="/">Lab home</a> · <a href="/quiescent.html">Emitter resistance lab</a></aside>
+<iframe id="sim" title="CircuitJS"></iframe>
+<script type="module" src="/03.mjs"></script>

@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>BTL idle current</title>
+<style>
+body{margin:0;display:grid;grid-template-columns:390px 1fr;background:#f1f5f6;color:#173449;font:14px/1.5 system-ui}
+aside{padding:20px;height:100vh;overflow:auto;box-sizing:border-box}iframe{width:100%;height:100vh;border:none}
+h2{margin:0}img{width:100%;margin-top:12px}a{color:#007b78}button{border:none;border-radius:6px;background:#007b78;color:white;padding:10px;margin:12px 4px 8px 0}
+button:disabled{opacity:.45}output{display:block}table{width:100%;text-align:right;font-variant-numeric:tabular-nums}td{border-bottom:1px solid #ccd9da}
+</style>
+<aside><h2>BTL · quiescent power</h2>
+<a href="/">Lab home</a> · <a href="/03.html">Experiment 03 · Bias and distortion</a><br>
+100 Hz · 6 V offset · 0 V peak<br>12 V supply · 6.8 Ω bridge load
+<p>Each half bridge uses two 1N4148 diodes and two 24.76 kΩ feed resistors. The circuit opens at 1 Ω per emitter. The sweep runs in 1 Ω steps through 22 Ω.</p>
+<a href="/dc-estimates.csv" download>DC comparison CSV</a> · <a href="/spectrum.html">Original AC lab</a><br>
+<button disabled id="run">Run CircuitJS sweep</button><button disabled id="stop">Stop</button>
+<output id="status">Loading CircuitJS…</output>
+<a id="csv" download="idle-simulated.csv" hidden>Save simulated results</a>
+<p>Supply power includes both bias networks.</p>
+<table><thead><tr><th>Emitter Ω</th><th>12 V power (mW)</th></tr></thead><tbody></tbody></table></aside>
+<iframe title="CircuitJS" id="sim"></iframe>
+<script type="module" src="/idle.mjs"></script>

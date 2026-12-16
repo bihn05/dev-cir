@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04D-2 · 幅值域失真辨识</title>
+<link rel="stylesheet" href="/overview.css">
+<style>
+.sweep { display:grid; grid-template-columns:minmax(320px,1fr) minmax(0,1fr); gap:16px; }
+iframe { width:100%; min-height:560px; border:1px solid #d5e1e2; border-radius:8px; background:white; }
+button { font:inherit; padding:6px 12px; margin-right:6px; }
+output { display:block; margin:8px 0; }
+@media (max-width:850px) { .sweep { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body data-distortion="amplitude">
+<main>
+<header><a href="/">返回实验台</a><h1>04D-2 · 幅值域失真辨识</h1></header>
+<div class="sweep">
+<article>
+  <p>03B 缓冲偏置 · 12 V 电源 · 6 V 输入偏置 · 1 Ω 发射极电阻 · 150 Ω 馈电电阻 · 100 Hz</p>
+  <p>3.3、6.8、150 Ω 分别扫描每路输入峰值 0.02 至 4 V。每点的 100 Hz 基波为 0 dBc，THD 包含 H₂–H₁₀。</p>
+  <button id="run" disabled>运行 36 点幅值扫描</button><button id="stop" disabled>停止</button>
+  <output id="status" aria-live="polite">正在加载 CircuitJS…</output>
+  <a href="/results/experiment04d2-circuitjs.csv">已保存结果与折线图</a> · <a href="/04d1.html">04D-1 固定幅值</a> · <a id="csv" download="experiment04d2-circuitjs.csv" hidden>下载本次 CSV</a>
+  <ul id="minima" aria-label="各负载最低 THD"></ul>
+  <div class="table-scroll"><table>
+    <thead><tr><th>输入峰值 (V)</th><th>负载 (Ω)</th><th>V₁ (V RMS)</th><th>H₁ (dBc)</th><th>H₂ (dBc)</th><th>H₃ (dBc)</th><th>H₅ (dBc)</th><th>THD (%)</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</article>
+<iframe id="sim" title="CircuitJS 电路"></iframe>
+</div>
+</main>
+<script type="module" src="/04a.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04A · 静态负载调整率</title>
+<link rel="stylesheet" href="/overview.css">
+<style>
+.sweep { display:grid; grid-template-columns:minmax(320px,1fr) minmax(0,1fr); gap:16px; }
+iframe { width:100%; min-height:560px; border:1px solid #d5e1e2; border-radius:8px; background:white; }
+button { font:inherit; padding:6px 12px; margin-right:6px; }
+output { display:block; margin:8px 0; }
+@media (max-width:850px) { .sweep { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main>
+<header><a href="/">返回实验台</a><h1>04A · 静态负载调整率</h1></header>
+<div class="sweep">
+<article>
+  <p>03B 缓冲偏置 · 12 V 电源 · 6 V 输入偏置 · 1 Ω 发射极电阻 · 150 Ω 馈电电阻 · 100 Hz · 每路 1.227 V 峰值</p>
+  <p>扫描 1–1000 Ω，含 6.8 Ω 基准。开路先测，用其基波有效值计算电压保持率。</p>
+  <button id="run" disabled>运行负载扫描</button><button id="stop" disabled>停止</button>
+  <output id="status" aria-live="polite">正在加载 CircuitJS…</output>
+  <a href="/results/experiment04a-circuitjs.csv">已保存结果与折线图</a> · <a href="/results/experiment04b.csv">04B 输出阻抗</a> · <a href="/04c.html">04C 功率效率</a> · <a id="csv" download="experiment04a-circuitjs.csv" hidden>下载本次 CSV</a>
+  <div class="table-scroll"><table>
+    <thead><tr><th>负载 Ω</th><th>V₁ (V)</th><th>Vᵣₘₛ (V)</th><th>Iₚₖ (A)</th><th>Kₗ</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</article>
+<iframe id="sim" title="CircuitJS 电路"></iframe>
+</div>
+</main>
+<script type="module" src="/04a.mjs"></script>
+</body>
+</html>
