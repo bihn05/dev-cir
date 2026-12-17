@@ -7,7 +7,16 @@ python3 configure_circuitjs.py "/path/to/CircuitJS/resources/app/war"
 python3 lab.py
 ```
 
-Pass the directory containing `circuitjs.html` and either `circuitjs117/` or `circuitjs1/`. The script saves the absolute path in the local `.circuitjs-war` file. To change the path, run the configuration command again and restart the lab. The `CIRCUITJS_WAR` environment variable takes precedence when set. The home page and saved results are available before CircuitJS is configured.
+Pass the directory containing `circuitjs.html` and either `circuitjs117/`
+or `circuitjs1/`. The script writes the absolute path to the Git-ignored
+`.circuitjs-war.local`. Run it again and restart the lab to change the path.
+
+The lab reads `CIRCUITJS_WAR` first, then `.circuitjs-war.local`, then the
+legacy `.circuitjs-war`, and finally the shared `.circuitjs-war.shared`.
+Leave the shared setting blank when installations vary by machine. For a
+shared installation, put one path on a non-comment line. Relative file
+settings resolve from the lab directory. The home page and saved results
+are available before CircuitJS is configured.
 
 Keep the terminal open. The server binds to a random loopback port, prints its URL and opens your browser. Ctrl+C stops it. The home page displays 工作进度.md and lists the CSV files in this directory. Refresh after an update to see the current notes and results. Open a result to view its table, the line charts for the supported experiment columns, or download the CSV.
 

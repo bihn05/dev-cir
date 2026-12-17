@@ -1,0 +1,2 @@
+# Optional shared CircuitJS build directory. Relative paths are based on this directory.
+# Leave this unset when each machine uses its own CircuitJS installation.

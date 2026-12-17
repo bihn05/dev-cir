@@ -2,8 +2,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, unquote
 import xml.etree.ElementTree as ET
-import json, mimetypes, os, sys, webbrowser
-from configure_circuitjs import CONFIG_PATH, MODULE_DIRS
+import json, mimetypes, sys, webbrowser
+from configure_circuitjs import MODULE_DIRS, configured_war
 from quiescent import fixture
 import overview
 import experiment04e1
@@ -12,13 +12,7 @@ from experiment04a import DISTORTION_AMPLITUDES, DISTORTION_LOADS, LOADS, load_f
 from experiment04d3 import PHASE_POINTS, POINTS as D3_POINTS, TIMESTEPS_US, fixture as d3_fixture
 
 ROOT = Path(__file__).resolve().parent
-WAR = os.environ.get('CIRCUITJS_WAR')
-if not WAR:
-    try:
-        WAR = CONFIG_PATH.read_text(encoding='utf-8')
-    except FileNotFoundError:
-        pass
-WAR = Path(WAR).expanduser().resolve() if WAR else None
+WAR = configured_war()
 CIRCUITJS_ASSET_PREFIXES = tuple(f'/{name}/' for name in (*MODULE_DIRS, 'font'))
 # Slider order in the saved XML. The second rail has opposite amplitude.
 GROUPS = [('bias',0,12), ('maxv',.1,5), ('r',1000,100000), ('maxv',0,1.4)]
