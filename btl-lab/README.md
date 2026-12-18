@@ -171,9 +171,30 @@ Use `experiment04e1-circuitjs.csv` for the 144 loaded measurements and
 voltage at each drive level. The scan uses a 20 µs timestep, discards the
 first 20 ms, and projects the following two full cycles.
 
-The model uses the 04B light-load resistance of 3.24 Ω. The web page plots the
-model gain `G_d = V_L / (V_L + I_L R_out)`, the measured gain `V_L / V_oc`,
-and the relative loaded-voltage prediction error. With a purely resistive
-load, the first quantity reduces to `R_L / (R_L + R_out)` and therefore
-varies only with load. Move the pointer over a chart or use the arrow keys
-to inspect the nearest sampled point.
+The model uses the small-signal output resistance of 3.167 Ω. In the linear
+load-current/load-voltage plane, `G_d = V_L / (V_L + I_L R_out)` gives rays
+with slope `R_out * g / (1 - g)`, where `g = 10 ** (gain_dB / 20)`.
+The main figure labels -0.5, -1, -2, -3, -4, -6, -8, -10 and -12 dB.
+Run `MPLBACKEND=Agg python3 plot04e1.py` with Matplotlib to regenerate it.
+
+The interactive validation plots show the measured gain `V_L / V_oc`
+and relative loaded-voltage prediction error over the original load and
+drive grid. Move the pointer or use the arrow keys to inspect a sampled point.
+
+Run `MPLBACKEND=Agg python3 residual04e1.py` with NumPy and Matplotlib to
+regenerate the resistance map, signed residual curves, measured versus
+ideal gain overlay and the per-point CSV from the saved 04E-1 data.
+
+## 04E-2 · THD and H3 cancellation
+
+Run `python3 experiment04e2.py` and then `MPLBACKEND=Agg python3 plot04e2.py`
+with NumPy, SciPy and Matplotlib. The matched quasi-static grid uses
+quarter-cycle symmetry and a first-order correction for driver base loading.
+The markers interpolate the 2.5 µs CircuitJS runs from 04D-3+.
+
+### 04E-3 / 04E-4
+
+With the 04E-2 model CSV in place, run `python3 experiment04e34.py` and
+`MPLBACKEND=Agg python3 plot04e34.py`. Open `/04e34.html` in the lab.
+The scripts use NumPy, SciPy and Matplotlib. The 04D-3+ CSV supplies the
+CircuitJS markers. The matched model supplies the continuous curves.

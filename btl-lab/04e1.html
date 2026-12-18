@@ -16,9 +16,25 @@
     <p><a href="/experiment04e1-circuitjs.csv" download>下载 144 点 CSV</a> · <a href="/experiment04e1-reference.json" download>下载开路参考</a> · <a href="/experiment04e1-contours.png" download>下载等值线图</a> · <a href="#rerun">重新扫描</a></p>
   </header>
   <article>
+    <h2>固定差模输出阻抗的增益等值线</h2>
+    <p>快速估计取 Rₒᵤₜ = 3.167 Ω，精确估计可用负载和输入幅值的二维阻抗表或拟合函数，横轴为负载基波电流 Iₗ（A RMS），纵轴为负载基波电压 Vₗ（V RMS）。令 g = 10<sup>dB/20</sup>，则 Vₗ = Iₗ Rₒᵤₜ g/(1−g)。</p>
+    <figure class="gain-rays">
+      <img src="/experiment04e1-contours.png" alt="固定 3.167 Ω 输出阻抗的九条差模电压增益等值线，从原点放射，标注 −0.5、−1、−2、−3、−4、−6、−8、−10、−12 dB">
+    </figure>
+    <h2>等效输出阻抗分布</h2>
+    <p>每档驱动采用对应的开路基波，逐点计算 Rₒᵤₜ = (Vₒ꜀ − Vₗ) / Iₗ。颜色以 3.167 Ω 为中心，表格按实测档位排列。</p>
+    <figure class="gain-rays"><a href="/experiment04e1-rout.png"><img src="/experiment04e1-rout.png" alt="12 档驱动与 12 个负载的等效输出阻抗，范围 2.254 至 4.515 Ω"></a></figure>
+    <h2>额外压降与负载电流</h2>
+    <p>ΔV = Vₒ꜀ − Vₗ − 3.167 Ω × Iₗ。负值表示实际压降低于固定电阻模型预测。每条曲线固定负载，沿线改变驱动。下图放大 0–200 mA。</p>
+    <figure class="gain-rays"><a href="/experiment04e1-residual.png"><img src="/experiment04e1-residual.png" alt="12 组带符号的压降残差随负载电流变化，全幅与低电流放大图"></a></figure>
+    <p>在每组相邻实测点间按电流线性插值。100 mA 时，1 Ω、6.8 Ω、22 Ω、47 Ω 分别约为 −20.3、−14.4、−5.6、+39.3 mV。曲线只在局部接近，单一电流函数难以描述全部残差。</p>
+    <a href="/experiment04e1-residual.csv" download>下载 144 点阻抗与压降残差</a>
+    <h2>实测与理想增益等值线叠加</h2>
+    <p>虚线为 3.167 Ω 模型，实线为实测基波比值 20 log₁₀(Vₗ/Vₒ꜀) 的等值线。按各驱动档在对数负载轴上线性插值，限于有数据覆盖的区间。灰点为仿真工况，标注单位为 dB。</p>
+    <figure class="gain-rays"><a href="/experiment04e1-overlay.png"><img src="/experiment04e1-overlay.png" alt="九档增益的实测插值曲线与理想射线叠加"></a></figure>
     <section id="findings"></section>
-    <h2>增益及模型误差等值线</h2>
-    <p>实测增益使用独立测得的开路基波。误差以同一工况下的实测负载基波为分母，正值表示模型高估输出。等值线在对数坐标的测点间插值。</p>
+    <h2>实测传递比及模型误差</h2>
+    <p>实测增益使用独立测得的开路基波。误差以同一工况下的实测负载基波为分母，正值表示模型高估输出。以下校验图在负载和输入幅值的对数坐标间插值。</p>
     <section class="result-charts phase-grid" id="contours" aria-label="差模增益和模型误差等值线"></section>
     <output id="chart-status" aria-live="polite"></output>
   </article>

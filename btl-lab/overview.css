@@ -53,3 +53,6 @@ code { background: #ecf4f3; border-radius: 3px; padding: 1px 4px; }
   .result-layout:has(.result-charts:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
   .phase-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.gain-rays { margin: 16px 0 28px; }
+.gain-rays img { display: block; width: 100%; max-width: 920px; height: auto; margin: auto; }

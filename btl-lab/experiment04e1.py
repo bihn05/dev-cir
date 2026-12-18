@@ -7,7 +7,7 @@ from experiment04a import load_fixture
 
 LOADS = (1, 2.2, 3.3, 4.7, 6.8, 8.2, 15, 22, 33, 47, 100, 150)
 AMPLITUDES = (0.02, 0.05, 0.1, 0.2, 0.5, 0.8, 1, 1.227, 1.5, 2, 3, 4)
-ROUT_OHM = 3.24  # Independent 04B light-load reference at 100 Hz.
+ROUT_OHM = 3.167  # Small-signal limit at 100 Hz.
 
 
 def fixture(load, amplitude):

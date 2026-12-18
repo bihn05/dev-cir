@@ -112,8 +112,12 @@ def resource(url):
     elif path in ('/overview.css', '/result-charts.mjs', '/quiescent.html', '/lab.mjs', '/analysis.mjs',
                   '/spectrum.html', '/idle.mjs', '/03.html', '/03b.html', '/03.mjs', '/04a.html', '/04c.html', '/04d1.html', '/04d2.html', '/04a.mjs',
                   '/04d3.html', '/04d3.mjs', '/04d3plus.html', '/04d3plus-charts.mjs',
+                  '/04e2.html', '/experiment04e2-drive.png', '/experiment04e2-output.png',
+                  '/04e34.html', '/experiment04e3-harmonics.png', '/experiment04e3-tracks.png',
+                  '/experiment04e4-conduction.png',
                   '/04e1.html', '/04e1.mjs', '/04e1-charts.mjs', '/experiment04e1-reference.json',
-                  '/experiment04e1-contours.png',
+                  '/experiment04e1-contours.png', '/experiment04e1-rout.png',
+                  '/experiment04e1-residual.png', '/experiment04e1-overlay.png',
                   '/adjusted.xml', '/btlamp.xml', '/experiment04b.png',
                   '/experiment04d3.pdf'):
         file = ROOT / path[1:]

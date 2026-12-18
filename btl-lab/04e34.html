@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04E-3 / 04E-4 · 谐波与同时导通</title>
+<link rel="stylesheet" href="/overview.css">
+</head>
+<body><main>
+<header><a href="/">返回实验台</a> · <a href="/04e2.html">04E-2 等值线</a> · <a href="#e4">跳到导通边界</a>
+<h1>04E · 三次谐波抵消与导通状态</h1>
+<p>03B 缓冲偏置 · 12 V / 6 V · 馈电 150 Ω · 发射极 1 Ω · 100 Hz · 每路输入峰值 0.02–4 V · 1–150 Ω</p>
+<a href="/experiment04e34-model.csv" download>下载 8,664 点模型网格</a></header>
+<article id="e3">
+<h2>04E-3 · H3 极性和失真功率占比</h2>
+<p>沿用 04E-2 的匹配准静态模型。以基波相位为参考，红色为正，蓝色为负。黑线标出实部过零，白点为 04D-3+ 的 CircuitJS 插值结果。模型因对称性无偶次谐波。</p>
+<figure class="gain-rays"><a href="/experiment04e3-harmonics.png"><img src="/experiment04e3-harmonics.png" alt="有符号三次谐波及其失真功率占比"></a></figure>
+<p>占比为 |h₃|² / Σ₂¹⁰ |hₙ|²。灰区 THD 低于 0.00001%，不计算占比或判定主导阶次，CSV 以 nan 和 0 标记。此阈值是分析用下限，未经实测噪声标定。</p>
+<h2>固定输入峰值，沿负载方向找谷底</h2>
+<figure class="gain-rays"><a href="/experiment04e3-tracks.png"><img src="/experiment04e3-tracks.png" alt="主导谐波和三次谐波零点与 THD 最小值轨迹"></a></figure>
+<p>8,553 个有效点中，H3 主导 8,321 点，H5 主导 227 点，H7 主导 5 点。H5 主要集中在抵消线附近及大幅值重载区。点数反映网格采样密度，不能直接当作工作区面积。</p>
+<p>对各阶系数沿 ln R 做三次样条插值。取距 H3 零点最近的 THD 局部谷底，并与全部谷底和两个端点比较。本次 76 条切片的局部与全局最小值重合。保留零点 THD ≥ 0.00001% 的 50 条切片后，|ΔR| 中位数为 0.020 Ω，相对偏移绝对值中位数为 0.086%。图中保留阈值以下的模型轨迹供参考。</p>
+<p>ΔR = R<sub>最低 THD</sub> − R<sub>H3 零点</sub>。每路 1.227 V 时，两者分别为 24.469 和 24.453 Ω。到 4 V 时，两者为 13.519 和 9.825 Ω，偏移 +37.6%，对应 THD 分别为 0.295% 和 0.341%。只消除 H3 已不足以找到最低失真。</p>
+<a href="/experiment04e3-tracks.csv" download>下载轨迹和偏移量</a></article>
+<article id="e4">
+<h2>04E-4 · 同时导通与失真边界</h2>
+<p>C<sub>α</sub> = (1/T) ∫₀ᵀ 𝟙[I<sub>N</sub>(t) &gt; αI<sub>Q</sub> 且 I<sub>P</sub>(t) &gt; αI<sub>Q</sub>] dt。以同一桥臂两只功率管的集电极电流为准，I<sub>Q</sub> ≈ 23.803 mA。上图 α = 1%，下图 α = 5%。</p>
+<p>对每个负载求较小电流首次降至阈值时的瞬时输入 B。正弦激励峰值 A 下，C = 2 arcsin(min(1, B/A)) / π。蓝色实线 A = B 为全周期同时导通上界，虚线依次表示 90%、75%、50%。白点来自 04D-3+。</p>
+<figure class="gain-rays"><a href="/experiment04e4-conduction.png"><img src="/experiment04e4-conduction.png" alt="两档同时导通边界与 H3 抵消线、THD 等值线叠加"></a></figure>
+<p><strong>抵消带跨越甲类到甲乙类的判据边界。</strong>沿粉线增加输入，约在 1.61 V 离开 5% 判据的全导通区，约在 2.32 V 离开 1% 判据的全导通区。两处 THD 均远低于 0.1%。这是按电流阈值划分的过渡区。</p>
+<h3>导通比例下降和失真上升是否同步？</h3>
+<p>下表列出每路输入峰值（V）。各 THD 列取从小到大扫描的第一次上穿，按相邻网格点线性插值。横线表示到 4 V 仍未达到。</p>
+<table><thead><tr><th>负载 Ω</th><th>全导通上界 5%</th><th>全导通上界 1%</th><th>THD 0.1%</th><th>0.5%</th><th>1%</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>0.243</td><td>0.363</td><td>0.090</td><td>0.185</td><td>0.267</td></tr>
+<tr><td>3.3</td><td>0.382</td><td>0.575</td><td>0.173</td><td>0.369</td><td>0.605</td></tr>
+<tr><td>6.8</td><td>0.590</td><td>0.891</td><td>0.335</td><td>0.797</td><td>—</td></tr>
+<tr><td>22</td><td>1.433</td><td>2.111</td><td>3.306</td><td>—</td><td>—</td></tr>
+<tr><td>150</td><td>3.885</td><td>—</td><td>2.095</td><td>3.702</td><td>—</td></tr>
+</tbody></table>
+<p>重载区两组边界都随负载增大向高幅值移动，但没有统一的对应关系。6.8 Ω 的 0.5% 交点落在两档全导通上界之间，22 Ω 的 0.1% 交点则明显晚于两者。150 Ω 在两档判据仍全导通时就已超过 0.5%。</p>
+<p>用 04D-3 的 31 个 CircuitJS 工作点核对左桥臂，1% 和 5% 判据的最大绝对误差分别为 0.029 和 0.031 个百分点。连续曲线来自匹配准静态模型，未计入器件失配和动态效应。</p>
+<a href="/experiment04e4-boundaries.csv" download>下载全导通上界（inf 表示超出扫描范围）</a> · <a href="#e3">返回谐波分析</a>
+</article></main></body></html>

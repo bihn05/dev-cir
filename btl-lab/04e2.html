@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04E-2 · THD 等值线与三次谐波抵消</title>
+<link rel="stylesheet" href="/overview.css">
+</head>
+<body><main>
+<header><a href="/">返回实验台</a><h1>04E-2 · THD 等值线与三次谐波抵消</h1>
+<p>100 Hz · 03B 缓冲偏置 · 150 Ω 馈电 · 1 Ω 发射极电阻 · <a href="/experiment04e2-model.csv" download>下载模型网格 CSV</a></p></header>
+<article>
+<p>粉线为匹配模型的三次谐波相对复系数实部过零线。白点取自 04D-3+ 的 2.5 µs 步长仿真，在相邻异号点间线性插值。两者在三档参考输出附近吻合。</p>
+<h2>负载与每路输入峰值</h2>
+<figure class="gain-rays"><a href="/experiment04e2-drive.png"><img src="/experiment04e2-drive.png" alt="双对数负载和输入幅值上的 THD 等值线"></a></figure>
+<p>THD 计入二至十次谐波。模型网格最高约 2.595%，3% 和 5% 在扫描范围内没有交线。</p>
+<h2>负载基波电流与差模基波电压</h2>
+<figure class="gain-rays"><a href="/experiment04e2-output.png"><img src="/experiment04e2-output.png" alt="基波电流电压平面的 THD 与过零线，右图放大低电流区"></a></figure>
+<p>灰色为扫描范围外。过零线沿低失真带延伸，H₅ 等高次谐波使 THD 最小点可能偏离 H₃ 零点。在 1 V RMS 时，04D-3+ 的 H₃ 最低已扫点为 22 Ω，THD 最低已扫点为 23 Ω。</p>
+<p>网格采用对称、正向放大的准静态模型，对缓冲管基极电流引起的偏置压降变化作一阶近似。与 04D-1、04D-2 的 54 条有限负载记录对照，THD 最大绝对差约 0.00103 个百分点。</p>
+</article></main></body></html>

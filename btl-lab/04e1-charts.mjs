@@ -242,7 +242,7 @@ function summarize(container, points, reference) {
   const heading = document.createElement('h2')
   heading.textContent = '固定输出电阻的预测误差'
   const text = [
-    `取 04B 轻载参考 Rₒᵤₜ = ${reference.rout_ohm} Ω。对纯电阻负载，G_d = R_L/(R_L + Rₒᵤₜ)，因此模型等值线只随负载变化。另测 12 个开路基波，用 Vₒ꜀ × G_d 预测负载基波。`,
+    `取小信号参考 Rₒᵤₜ = ${reference.rout_ohm} Ω。对纯电阻负载，G_d = R_L/(R_L + Rₒᵤₜ)，在线性 I_L–V_L 坐标中，固定增益对应过原点的直线，其斜率为 Rₒᵤₜ × G_d/(1−G_d)。另测 12 个开路基波，用 Vₒ꜀ × G_d 预测负载基波。`,
     `固定电阻的全表 RMS 相对误差为 ${rms.toFixed(2)}%，最大绝对误差 ${Math.abs(worst.error).toFixed(2)}%（${worst.load_ohm} Ω、${worst.input_peak_per_leg_V} V 峰值）。22–150 Ω 的已测点最大误差为 ${light.toFixed(2)}%。在该组负载下，进一步把开路源近似为差模输入基波 RMS 的 0.97 倍，最大误差为 ${linearSource.toFixed(2)}%。`,
     `由各实测点反算的 Rₒᵤₜ 范围为 ${Math.min(...range).toFixed(3)}–${Math.max(...range).toFixed(3)} Ω。即使用整张表优化一个常数，使最大绝对误差最小，Rₒᵤₜ = ${resistance.toFixed(3)} Ω 时仍有 ${(100 * error).toFixed(2)}% 的最大误差。`,
   ]
@@ -278,7 +278,6 @@ try {
   const gain = {range: [20, 100], levels: [25, 40, 55, 70, 80, 90, 95], colors: gainColors, format}
   const limit = Math.ceil(Math.max(...samples.map(p => Math.abs(p.error))) / 5) * 5 || 5
   const plots = [
-    {...gain, title: '固定 Rₒᵤₜ 的 G_d（%）', value: p => 100 * p.G_d},
     {...gain, title: '实测传递比 V_L / Vₒ꜀（%）', value: p => 100 * p.measured},
     {range: [-limit, limit], levels: [-20, -15, -10, -5, -2, 0, 2, 5, 10, 15, 20], colors: errorColors,
       title: '固定 Rₒᵤₜ 的相对预测误差（%）', value: p => p.error, format},
