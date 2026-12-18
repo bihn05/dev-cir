@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04E-5 · 输出功率、效率与损耗</title>
+<link rel="stylesheet" href="/overview.css">
+</head>
+<body><main>
+<header><a href="/">返回实验台</a> · <a href="/04e34.html">谐波与导通状态</a> · <a href="#trade">效率与失真折中</a>
+<h1>04E-5 · 输出功率、效率与损耗</h1>
+<p>03B 缓冲偏置 · 12 V 供电 · 6 V 偏置 · 馈电 150 Ω · 发射极 1 Ω · 100 Hz</p>
+<p>沿用 04E 的 114 个负载 × 76 个每路输入峰值，范围 1–150 Ω、0.02–4 V。另算 4 Ω 和 8.1 Ω 两列，仅用于指定负载对照。点击图片可看原图。</p>
+<a href="/experiment04e5-power.csv" download>完整功率与损耗 CSV</a> · <a href="/experiment04e5-extra.csv" download>4 Ω 和 8.1 Ω 补充扫描</a>
+</header>
+<article>
+<h2>1 · 输出能力</h2>
+<p>纯电阻负载下，P<sub>L</sub> = V<sub>rms</sub> I<sub>rms</sub> = V<sub>rms</sub>² / R。两轴均使用含谐波的总有效值。虚线是恒功率双曲线，彩色射线是固定负载，深色上边界为每路 4 V 输入。</p>
+<figure class="gain-rays"><a href="/experiment04e5-output.png"><img src="/experiment04e5-output.png" alt="0.1、0.25、0.5、1、2、3 W 恒功率线与 22、6.8、4 Ω 负载线"></a></figure>
+<p>网格最大值为 <strong>3.190 W</strong>（2.023 Ω，THD 0.967%，总效率 22.10%）。同样在 4 V 输入下，4 Ω、6.8 Ω、22 Ω 分别输出 2.877、2.305、1.039 W。该边界取决于扫描上限和匹配准静态模型，未校验晶体管饱和、温升或安全工作区，不能作为实物连续额定功率。</p>
+<h2>2 · 电源和驱动源的功率</h2>
+<p>取电源向电路送出为正，吸收为负。P<sub>DC</sub> 为 12 V 电源的周期平均输出。P<sub>drv</sub> 为两路外部源各自瞬时电压乘以流出电流后求和的周期平均，含 6 V 直流偏置。匹配桥两路驱动电流相反，偏置项相消。保留符号，本次净驱动功率为正。</p>
+<p>η<sub>DC</sub> = P<sub>L</sub> / P<sub>DC</sub>，η<sub>total</sub> = P<sub>L</sub> / (P<sub>DC</sub> + P<sub>drv</sub>)。CSV 中效率为小数，THD 为百分数。</p>
+<figure class="gain-rays"><a href="/experiment04e5-eta_DC.png"><img src="/experiment04e5-eta_DC.png" alt="12 V 电源效率热力图"></a></figure>
+<p>仅计电源时，最高效率为 34.61%（13.245 Ω）。计入驱动后，最高效率为 33.15%（11.325 Ω）。两者均在每路输入峰值 4 V 处。</p>
+<h2>3 · 内部损耗</h2>
+<figure class="gain-rays"><a href="/experiment04e5-loss.png"><img src="/experiment04e5-loss.png" alt="1.227 V 与 4 V 下负载功率和各项损耗的堆叠分布"></a></figure>
+<p>对四只输出管分别计算 ⟨V<sub>CE</sub>I<sub>C</sub>⟩ 与 ⟨V<sub>BE</sub>I<sub>B</sub>⟩，缓冲管两项合并。电阻采用 ⟨i²R⟩，二极管采用串联对的 ⟨vi⟩。匹配桥按四分之一周期 128 个中点积分。下表单位为 W。</p>
+<div class="table-scroll"><table><thead><tr><th>功率项</th><th>6.8 Ω · 1.227 V</th><th>11.325 Ω · 4 V</th></tr></thead><tbody>
+<tr><td>12 V 电源</td><td>2.64369</td><td>4.92055</td></tr>
+<tr><td>外部驱动</td><td>0.01947</td><td>0.20560</td></tr>
+<tr><td>负载</td><td>0.20560</td><td>1.69930</td></tr>
+<tr><td>输出管 CE</td><td>1.66544</td><td>2.20352</td></tr>
+<tr><td>输出管 BE</td><td>0.00097</td><td>0.00217</td></tr>
+<tr><td>缓冲管</td><td>0.00454</td><td>0.00515</td></tr>
+<tr><td>发射极镇流电阻</td><td>0.06104</td><td>0.30033</td></tr>
+<tr><td>馈电电阻</td><td>0.53825</td><td>0.72341</td></tr>
+<tr><td>偏置二极管</td><td>0.18731</td><td>0.19228</td></tr>
+<tr><td>基极取样电阻</td><td>6.74 × 10⁻⁸</td><td>3.32 × 10⁻⁷</td></tr>
+<tr><td>总损耗</td><td>2.45756</td><td>3.42685</td></tr>
+</tbody></table></div>
+<p>8,454 点以输出管 CE 耗散为最大损耗，其余 210 点以馈电电阻为主。最高总效率点的 CE 耗散占总损耗 64.3%，馈电电阻和二极管合计占 26.7%。</p>
+<p>独立累加各支路功率，ε<sub>P</sub> = P<sub>DC</sub> + P<sub>drv</sub> − P<sub>L</sub> − Σ P<sub>loss,k</sub>。全网格最大绝对残差为 3.38 × 10⁻¹⁴ W（舍入前）。与 04C 的 13 个同负载、同幅值 CircuitJS 点对照，负载和电源功率的最大绝对差分别为 7.46 和 3.67 µW 以内。能量闭合只检验模型内部一致性。</p>
+</article>
+<article id="trade"><h2>4 · 总效率、THD 与输出功率</h2>
+<figure class="gain-rays"><a href="/experiment04e5-eta_total.png"><img src="/experiment04e5-eta_total.png" alt="总效率叠加三档 THD、恒功率线、6.8 Ω 和 8.1 Ω 负载线及 H3 抵消轨迹"></a></figure>
+<p>粉线为 Re(h₃) = 0。沿 04E-3 零点轨迹插值，在 3.682 V、14.49 Ω 附近，总效率约 30.05%，THD 约 0.191%。到 4 V、9.82 Ω 时总效率约 33.03%，THD 已增至 0.341%。抵消轨迹确实进入高效率区，但若要求 THD ≤ 0.1%，整个网格最高总效率只有 24.08%。</p>
+<div class="table-scroll"><table><thead><tr><th>选择条件</th><th>负载 Ω</th><th>峰值 V</th><th>输出 W</th><th>总效率</th><th>THD</th></tr></thead><tbody>
+<tr><td>THD ≤ 0.1% 时最高效率及功率</td><td>18.5</td><td>3.120</td><td>0.730</td><td>24.08%</td><td>0.09985%</td></tr>
+<tr><td>最高总效率</td><td>11.325</td><td>4</td><td>1.699</td><td>33.15%</td><td>0.310%</td></tr>
+<tr><td>指定负载</td><td>8.1</td><td>4</td><td>2.095</td><td>32.61%</td><td>0.403%</td></tr>
+<tr><td>标准负载</td><td>6.8</td><td>4</td><td>2.305</td><td>31.95%</td><td>0.471%</td></tr>
+<tr><td>THD ≤ 0.5% 时最大功率</td><td>6.547</td><td>4</td><td>2.350</td><td>31.78%</td><td>0.487%</td></tr>
+<tr><td>THD ≤ 1% 时最大功率</td><td>2.023</td><td>4</td><td>3.190</td><td>22.10%</td><td>0.967%</td></tr>
+</tbody></table></div>
+<p>若目标为至少 2 W 且 THD ≤ 0.5%，在两个指定负载中可优先验证 8.1 Ω，失真余量更大。若看重输出功率，6.8 Ω 多提供约 0.21 W。以上极值只比较离散扫描点。</p>
+</article></main></body></html>

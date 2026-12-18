@@ -198,3 +198,19 @@ With the 04E-2 model CSV in place, run `python3 experiment04e34.py` and
 `MPLBACKEND=Agg python3 plot04e34.py`. Open `/04e34.html` in the lab.
 The scripts use NumPy, SciPy and Matplotlib. The 04D-3+ CSV supplies the
 CircuitJS markers. The matched model supplies the continuous curves.
+
+### 04E-5
+
+Run `python3 experiment04e5.py` after 04E-3/4, then
+`MPLBACKEND=Agg python3 plot04e5.py`. Open `/04e5.html`.
+The power CSV keeps the original grid. The extra CSV samples 4 and 8.1 Ω
+separately. Positive source power means delivery. Efficiency is a fraction
+and THD is in percent.
+
+### 04E-6
+
+After 04E-5, run `python3 experiment04e6.py` then
+`MPLBACKEND=Agg python3 plot04e6.py`. Open `/04e6.html`.
+The stress CSV covers the original grid. The signed cycle CSV contains eight
+selected conditions with 512 samples plus the repeated endpoint per period.
+The TO-92 limits provide screening only. The model does not establish SOA.

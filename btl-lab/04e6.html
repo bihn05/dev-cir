@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>04E-6 · 输出管应力评估</title>
+<link rel="stylesheet" href="/overview.css">
+<style>
+#charts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:20px;margin:20px 0}
+#charts section {padding:12px;background:#f6faf9;font-size:14px;font-variant-numeric:tabular-nums}
+#charts svg {width:100%;display:block;fill:#173449}
+#phase {width:min(90%,360px);vertical-align:middle}
+select {padding:6px;font:inherit}
+</style></head>
+<body><main><header><a href="/">返回实验台</a> · <a href="/04e5.html">04E-5 功率分配</a> · <a href="#dynamic">查看周期轨迹</a>
+<h1>04E-6 · SS8050 / SS8550 输出管应力评估</h1>
+<p>03B 缓冲偏置 · 12 V 供电 · 6 V 偏置 · 150 Ω 馈电 · 1 Ω 发射极 · 100 Hz。重建 04E-5 的 8,664 个工作点。沿用匹配、固定 β = 300 的准静态模型，器件手册用于应力初筛，尚未拟合实物的增益、温度反馈或饱和特性。</p>
+<a href="/experiment04e6-stress.csv" download>下载全网格四管应力 CSV</a> · <a href="/experiment04e6-cycle.csv" download>下载八组完整周期 CSV</a></header>
+<article><h2>器件参考与适用条件</h2>
+<p>onsemi <a href="https://www.onsemi.com/pdf/datasheet/ss8050-d.pdf">SS8050</a> 和 <a href="https://www.onsemi.com/pdf/datasheet/ss8550-d.pdf">SS8550</a> 数据手册第 1 页给出的绝对最大值为 |I<sub>C</sub>| 1.5 A、|V<sub>CEO</sub>| 25 V、T<sub>J</sub> 150 °C。TO-92 在 76 × 114 × 1.57 mm FR-4 板、最小焊盘条件下，环境 25 °C 时耗散上限 1 W，超过 25 °C 每度降额 8 mW，R<sub>θJA</sub> = 125 °C/W。绝对最大值不能当作长期工作额定值。</p>
+<h2>04E-6A–C · 电流、单管耗散与结温</h2>
+<figure class="gain-rays"><a href="/experiment04e6-map.png"><img src="/experiment04e6-map.png" alt="按负载和每路输入峰值绘制峰值集电极电流、最严重单管平均耗散及结温"></a></figure>
+<p><b>A · 峰值电流</b>　负载电流是同一桥臂两管发射极电流之差。由 04E-5 同一模型恢复各管波形，取四管全周期 max |I<sub>C,k</sub>(t)|。最大值 2.365 A（1 Ω、4 V），57 点超过 1.5 A。全网格最大 |V<sub>CE</sub>| 为 9.710 V，出现在另一工作点。</p>
+<p><b>B · 单管平均耗散</b>　分别对 LN、LP、RN、RP 积分，P̄<sub>k</sub> = ⟨v<sub>CE,k</sub> i<sub>C,k</sub> + v<sub>BE,k</sub> i<sub>B,k</sub>⟩。每周期 512 个等间隔样本，取四管平均值中的最大者绘图。0.1、0.2、0.3、0.4、0.5、0.75、1 W 仅为绘图分级。312 点超过 1 W。四管平均耗散之和与 04E-5 输出管 CE、BE 总和的最大差小于 4.5 × 10⁻¹⁴ W。</p>
+<p><b>C · 稳态结温</b>　T<sub>J</sub> = T<sub>A</sub> + 125 P̄<sub>max</sub>。底色采用 25 °C 环境，蓝虚线为 40 °C 环境下的 150 °C 边界，此时对应 0.88 W，386 点越界。超过绝对最大值的数值只标记模型越界。忽略同板互热、气流差异和周期温度纹波，无法据此判定实际峰值结温。</p>
+<div class="table-scroll"><table><thead><tr><th>负载 / 每路峰值</th><th>峰值 A</th><th>单管均耗 W</th><th>25 °C 下结温</th><th>40 °C 下结温</th><th>瞬时峰耗 W</th></tr></thead><tbody>
+<tr><td>6.8 Ω / 1.227 V</td><td>0.247</td><td>0.417</td><td>77.1 °C</td><td>92.1 °C</td><td>1.212</td></tr>
+<tr><td>18.5 Ω / 3.120 V</td><td>0.280</td><td>0.346</td><td>68.3 °C</td><td>83.3 °C</td><td>0.875</td></tr>
+<tr><td>11.325 Ω / 4 V</td><td>0.544</td><td>0.551</td><td>93.9 °C</td><td>108.9 °C</td><td>1.348</td></tr>
+<tr><td>8.1 Ω / 4 V</td><td>0.715</td><td>0.722</td><td>115.3 °C</td><td>130.3 °C</td><td>1.778</td></tr>
+<tr><td>6.8 Ω / 4 V</td><td>0.819</td><td>0.827</td><td>128.4 °C</td><td>143.4 °C</td><td>2.041</td></tr>
+<tr><td>4 Ω / 4 V</td><td>1.195</td><td>1.206</td><td>175.7 °C</td><td>190.7 °C</td><td>2.993</td></tr>
+<tr><td>2.023 Ω / 4 V</td><td>1.772</td><td>1.789</td><td>越界</td><td>越界</td><td>4.464</td></tr>
+<tr><td>1 Ω / 4 V</td><td>2.365</td><td>2.392</td><td>越界</td><td>越界</td><td>5.986</td></tr>
+</tbody></table></div>
+<p>8.1 Ω 取自 04E-5 补充负载，未计入主网格统计。4 Ω、4 V 虽然电流低于绝对最大值，单管平均耗散已超过 25 °C 时的 1 W。04E-5 的最高输出点同时超过两项限制。</p></article>
+<article id="dynamic"><h2>04E-6D · 四只输出管的完整周期</h2>
+<p>L、R 表示左右桥臂，N、P 表示管型。横纵轴按绝对值绘制以便比较，读数和 CSV 保留 PNP 负号。橙圈为瞬时耗散峰值，紫点为当前相位。峰值电流较大时显示 1.5 A 红虚线。每组图随电流范围调整纵轴。</p>
+<label>工作点 <select id="case"></select></label>
+<p><label>相位 <input id="phase" type="range" min="0" max="512" value="79"></label> <output id="time"></output></p>
+<div id="charts">正在读取周期波形…</div>
+<p>在对称模型中，LN 和 RP 同时承载正半周，LP 和 RN 相差半周期。阻性负载下，导通管电流增加时，负载与镇流电阻上的压降增大，留给输出管的 |V<sub>CE</sub>| 下降。相同瞬时输入对应相同电流，往返轨迹重合，四管平均功率相等。CSV 末尾重复起点用于闭合绘图，积分不重复计入。</p>
+<figure class="gain-rays"><a href="/experiment04e6-locus.png"><img src="/experiment04e6-locus.png" alt="六个工作点下四管动态轨迹，圆点为最大瞬时耗散"></a></figure>
+<p>8.1 Ω、4 V 时，LN 在约 1.54 ms 到达 2.995 V、0.593 A，瞬时耗散约 1.778 W。到 2.50 ms 电流增至 0.715 A，耗散反而降至 1.702 W。检查电流峰值会漏掉更高的瞬时热负荷。</p>
+<p><strong>SOA 仍待验证。</strong>上述两份手册没有给出适用于该波形的安全工作区曲线或瞬态热阻。不能用 1 W 平均耗散线代替瞬态 SOA，也不能仅凭电压、电流分别低于极限确认可靠性。需取得覆盖实际温度、脉宽和 100 Hz 重复条件的厂家 SOA 与热数据，核查整个轨迹及二次击穿限制。原型验证还需考虑实际板温、管间离散和负载相移。</p></article>
+</main><script type="module" src="/04e6.mjs"></script></body></html>
