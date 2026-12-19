@@ -1,7 +1,10 @@
 /*
 !/.gitignore
 !/btl-lab/
+!/manuf/
+!/tools/
 
 __pycache__/
 *.py[cod]
 .venv/
+/btl-lab/.circuitjs-war*

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电阻丝计算器 · DEV-CIR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f2;color:#183735;font:16px/1.6 system-ui;font-variant-numeric:tabular-nums}
+main{max-width:820px;margin:4vh auto;padding:20px}
+a,button{color:#087565;font:inherit;cursor:pointer}
+button{background:none;border:0;text-decoration:underline}
+nav,.line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{margin:20px 0 12px;font-size:30px}
+section{padding:22px;background:white;border:1px solid #d4dfdb;border-radius:16px;margin-bottom:16px}
+.hero{background:#123e3b;color:white;border:none}
+output{display:block;font-size:clamp(30px,6vw,46px);color:#9ae9cd;font-weight:600}
+input{font:inherit;color:#183735;background:#fafcfb;border:1px solid #b9ceca;padding:7px;border-radius:6px;width:100%;min-width:0}
+#length{width:110px;text-align:right}
+input[type=range]{padding:0;margin:16px 0 0;accent-color:#83e7c4;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label,small,p{font-size:14px}
+table{width:100%;border-collapse:collapse;text-align:right}
+th,td{padding:10px 0;border-bottom:1px solid #e2ebe8}
+th{font-size:14px;font-weight:500}
+:first-child:is(th,td){text-align:left}
+td:nth-child(2){font-weight:650;color:#087565}
+p{color:#49645e;margin-bottom:0}
+@media(max-width:520px){main{padding:12px}section{padding:14px}table,th{font-size:13px}.line{flex-wrap:wrap}td{overflow-wrap:anywhere}}
+</style>
+<main>
+<nav><a href="index.html">← 工具目录</a><button id="reset">恢复初始参数</button></nav>
+<h1>电阻丝计算器</h1>
+<section class="hero">
+<small>25 °C 基准阻值 · mΩ</small>
+<output id="base"></output>
+<div class="line"><label for="length">有效长度 (mm)</label>
+<input id="length" type="number" min="0.001" max="100" step="0.001"></div>
+<input id="slider" aria-label="有效长度（毫米）" type="range" min="0.001" max="100" step="0.001">
+<div class="line"><small>0.001 mm</small><small>100 mm</small></div>
+</section>
+<section class="grid">
+<label>丝径 (mm)<input id="d" type="number" step="any" min="0" required></label>
+<label>25 °C 电阻率 (Ω·mm²/m)<input id="rho" type="number" step="any" min="0" required></label>
+<label>温度系数 (ppm/°C)<input id="tcr" type="number" step="any" placeholder="待标定，可为负"></label>
+<label>自定义温度 (°C)<input id="temp" type="number" min="-273.15" step="any" required></label>
+</section>
+<section>
+<table>
+<thead><tr><th>丝温 (°C)</th><th>阻值 (mΩ)</th><th>相对 25 °C (ppm)</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p id="note" role="status"></p>
+</section>
+<p>默认按 φ0.30 mm 康铜丝估算，假设标称电阻率对应 25 °C。有效长度沿导电路径中心线量取。输入电阻丝实际温度，通电自热和焊点电阻需另行评估。</p>
+<p>R₂₅ = 4ρL / (πd²)　·　R(T) ≈ R₂₅ × [1 + TCR × (T − 25) × 10⁻⁶]</p>
+<p>线性近似仅适用于温度系数的标定范围，100 °C 结果建议用实测数据复核。</p>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const lengthField = el('length'), slider = el('slider');
+const defaults = {length:14.426, d:0.30, rho:0.49, tcr:'', temp:60};
+function reset() {
+  for (const [id, fallback] of Object.entries(defaults)) {
+    el(id).value = params.get(id === 'length' ? 'L' : id) ?? fallback;
+  }
+  update();
+}
+function update(event) {
+  if (event?.target === slider) lengthField.value = slider.value;
+  const [L,d,rho,tcr,temp] = Object.keys(defaults).map(id => el(id).valueAsNumber);
+  if (lengthField.validity.valid && L > 0) slider.value = L;
+  const base = 4*rho*L/(Math.PI*d*d);
+  const valid = lengthField.validity.valid && L>0 && d>0 && rho>0 && Number.isFinite(base) && base>0;
+  el('base').textContent = valid ? base.toFixed(4) : '—';
+  const rows = el('rows');
+  rows.replaceChildren();
+  let outside = false;
+  for (const T of [25,40,100,el('temp').validity.valid ? temp : NaN]) {
+    const ppm = T===25 ? 0 : (T-25)*tcr;
+    const value = base*(1+ppm/1e6);
+    const ok = valid && Number.isFinite(value) && value>0;
+    if (valid && Number.isFinite(T) && Number.isFinite(tcr) && !ok) outside = true;
+    const row = rows.insertRow();
+    for (const cell of [Number.isFinite(T)?T:'—',ok?value.toFixed(4):'—',ok?ppm.toFixed(2):'—']) {
+      row.insertCell().textContent = cell;
+    }
+  }
+  el('note').textContent = !valid ? '长度须在 0.001–100 mm 内，最多三位小数。丝径与电阻率须为正数。'
+    : !el('temp').validity.valid ? '请输入不低于 −273.15 °C 的温度。'
+    : !Number.isFinite(tcr) ? '填写该批电阻丝的温度系数后，即可计算其他温度下的阻值。'
+    : outside ? '部分结果超出线性模型的有效范围。' : '温漂以同一长度下的 25 °C 阻值为基准。';
+}
+document.addEventListener('input',update);
+el('reset').addEventListener('click',reset);
+reset();
+</script>
+</html>
